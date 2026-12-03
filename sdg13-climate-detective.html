@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>龍埔國小｜SDG 13 校園碳足跡偵探 × 7 日微氣候行動模擬器</title>
+<style>
+  :root {
+    --sdg13: #3F7E44;
+    --forest: #143D2A;
+    --teal: #0F766E;
+    --amber: #D97706;
+    --coral: #DC2626;
+    --paper: #F6FAF5;
+    --ink: #1E293B;
+    --muted: #52665A;
+    --border: #D4E4D6;
+    --card: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header (Compact for 1366x768 Chromebook & desktop viewports) */
+  header {
+    background: linear-gradient(135deg, #143D2A 0%, #245E3E 60%, #0F766E 100%);
+    color: #fff;
+    padding: 9px 20px;
+    box-shadow: 0 2px 10px rgba(20,61,42,0.18);
+    flex-shrink: 0;
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .badge-sdg {
+    display: inline-block;
+    background: #3F7E44;
+    border: 1px solid #A7F3D0;
+    color: #ECFDF5;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 9px;
+    border-radius: 999px;
+    margin-bottom: 2px;
+  }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
+  .student-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 7px 12px;
+    border-radius: 12px;
+  }
+  .student-bar label { font-size: 12.5px; font-weight: 700; color: #ECFDF5; }
+  .student-bar select, .student-bar input {
+    border: none;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #143D2A;
+    background: #fff;
+  }
+  .student-bar input[type="number"] { width: 64px; }
+  .student-bar input[type="text"] { width: 108px; }
+  .sound-btn {
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Step Navigation (Compact fixed top strip) */
+  .stepper-wrap { max-width: 1320px; width: 100%; margin: 8px auto 0; padding: 0 18px; flex-shrink: 0; }
+  .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .step-tab {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 12px;
+    cursor: default;
+    user-select: none;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-tab.active {
+    background: #143D2A;
+    border-color: #143D2A;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(20,61,42,0.16);
+  }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #E8F5E9; color: #143D2A;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 900; flex-shrink: 0;
+  }
+  .step-tab.active .step-circle { background: #F59E0B; color: #143D2A; }
+  .step-tab strong { display: block; font-size: 13.5px; line-height: 1.25; }
+  .step-tab small { display: block; font-size: 11px; opacity: 0.85; }
+
+  /* Main Workspace: Locked to remaining viewport height, inner cards scroll independently */
+  main {
+    max-width: 1320px;
+    width: 100%;
+    margin: 8px auto 10px;
+    padding: 0 18px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel { display: none; flex: 1; min-height: 0; }
+  .panel.active { display: flex; flex-direction: column; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.32fr 0.95fr;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+  }
+  .sticky-right {
+    position: static;
+    background: linear-gradient(165deg, #123326 0%, #1B4332 100%) !important;
+    border: 2px solid #2D6A4F !important;
+    box-shadow: 0 8px 22px rgba(18,51,38,0.22) !important;
+  }
+  .sticky-right > .card-title,
+  .sticky-right .card-title {
+    color: #ECFDF5 !important;
+  }
+  .sticky-right .cmp-label {
+    color: #ECFDF5;
+  }
+  .sticky-right .cmp-track {
+    background: rgba(255,255,255,0.18);
+  }
+  .sticky-right .card-footer-fixed {
+    background: transparent;
+    border-top: 1px solid rgba(255,255,255,0.18);
+  }
+  .sticky-right .btn-primary {
+    background: #F59E0B;
+    color: #143D2A;
+  }
+  .sticky-right .btn-outline {
+    background: rgba(255,255,255,0.12);
+    color: #ECFDF5;
+    border-color: rgba(255,255,255,0.45);
+  }
+  .sticky-right .mult-card.hero {
+    background: #0B2218;
+    border-color: #F59E0B;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 15px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(20,61,42,0.05);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .scroll-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #86EFAC #F1F5F9;
+  }
+  .scroll-area::-webkit-scrollbar { width: 7px; }
+  .scroll-area::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+  .scroll-area::-webkit-scrollbar-thumb { background: #86EFAC; border-radius: 999px; }
+  .scroll-area::-webkit-scrollbar-thumb:hover { background: #3F7E44; }
+  .card-footer-fixed {
+    flex-shrink: 0;
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid #E2E8F0;
+    background: #fff;
+  }
+
+  /* Responsive fallback for tablets/phones */
+  @media (max-width: 960px) {
+    body { height: auto; overflow: auto; }
+    main { overflow: visible; flex: none; }
+    .panel.active { display: block; }
+    .grid-2 { grid-template-columns: 1fr; height: auto; }
+    .card { height: auto; overflow: visible; }
+    .scroll-area { overflow: visible; padding-right: 0; }
+    .stepper { grid-template-columns: 1fr; }
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Module 1: Multi-select Category Choices */
+  .cat-block {
+    margin-bottom: 14px;
+    padding-bottom: 13px;
+    border-bottom: 1px dashed #D4E4D6;
+  }
+  .cat-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .cat-head {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .multi-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0F766E;
+    background: #CCFBF1;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 8px;
+  }
+  .opt-btn {
+    border: 2px solid #E2E8F0;
+    background: #F8FAFC;
+    border-radius: 11px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .opt-btn:hover { border-color: #94A3B8; background: #fff; }
+  .opt-btn.selected {
+    border-color: #143D2A;
+    background: #ECFDF5;
+    box-shadow: 0 3px 10px rgba(20,61,42,0.12);
+  }
+  .opt-check {
+    width: 19px; height: 19px; border-radius: 5px;
+    border: 2px solid #94A3B8; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; color: #fff;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .opt-btn.selected .opt-check {
+    background: #143D2A; border-color: #143D2A;
+  }
+  .opt-name { display: block; font-size: 13px; font-weight: 800; color: #0F172A; margin-bottom: 3px; line-height: 1.35; }
+  .opt-kg {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .lvl-low  { background: #DCFCE7; color: #166534; }
+  .lvl-mid  { background: #FEF3C7; color: #92400E; }
+  .lvl-high { background: #FEE2E2; color: #991B1B; }
+
+  /* Compact Zero-Scroll Step 1 Diagnostic Dashboard */
+  .diag-stack {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .fp-badge {
+    border-radius: 13px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 2px solid #22C55E;
+    background: #F0FDF4;
+    margin-bottom: 0;
+  }
+  .fp-badge.mid  { border-color: #F59E0B; background: #FFFBEB; }
+  .fp-badge.high { border-color: #EF4444; background: #FEF2F2; }
+  .fp-foot {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    flex-shrink: 0;
+  }
+  .fp-num { font-size: 25px; font-weight: 900; line-height: 1.05; color: #143D2A; }
+  .fp-badge.mid .fp-num { color: #B45309; }
+  .fp-badge.high .fp-num { color: #B91C1C; }
+  .fp-status {
+    display: inline-block;
+    font-size: 12px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px;
+    color: #fff; background: #16A34A;
+  }
+  .fp-badge.mid .fp-status { background: #D97706; }
+  .fp-badge.high .fp-status { background: #DC2626; }
+
+  .kpi-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-mini {
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .kpi-mini strong.big-num { font-size: 15.5px; }
+
+  .viz-box {
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 8px 11px;
+    margin-bottom: 0;
+  }
+  .balloon-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 5px;
+    margin-top: 5px;
+    min-height: 36px;
+  }
+  .b-dot {
+    border-radius: 50% 50% 48% 48%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 900;
+    box-shadow: inset -2px -3px 0 rgba(0,0,0,0.12);
+    animation: floatUp 2.4s ease-in-out infinite;
+  }
+  .b-100 { width: 34px; height: 39px; font-size: 11.5px; background: linear-gradient(135deg, #EF4444, #B91C1C); }
+  .b-10  { width: 24px; height: 28px; font-size: 10px; background: linear-gradient(135deg, #F59E0B, #D97706); }
+  .b-1   { width: 13px; height: 16px; font-size: 0; background: linear-gradient(135deg, #38BDF8, #0284C7); }
+  .b-legend {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 3px;
+    background: #F1F5F9;
+    padding: 3px 7px;
+    border-radius: 6px;
+  }
+
+  /* Energy Efficiency Rating Bar (1~5 Grade + Energy Label) */
+  .energy-bar {
+    background: #F0FDF4;
+    border: 1.5px solid #86EFAC;
+    border-radius: 11px;
+    padding: 9px 11px;
+    margin-bottom: 9px;
+  }
+  .energy-bar-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #143D2A;
+    margin-bottom: 6px;
+  }
+  .grade-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .grade-btn {
+    border: 2px solid #CBD5E1;
+    background: #fff;
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    transition: all 0.14s ease;
+  }
+  .grade-btn.active-g1 { border-color: #16A34A; background: #DCFCE7; color: #14532D; }
+  .grade-btn.active-g3 { border-color: #D97706; background: #FEF3C7; color: #78350F; }
+  .grade-btn.active-g5 { border-color: #DC2626; background: #FEE2E2; color: #7F1D1D; }
+
+  /* Earth Temperature Linked Dashboard (Compact for zero-scroll) */
+  .thermo-box {
+    border-radius: 12px;
+    padding: 8px 11px;
+    margin-bottom: 0;
+    border: 2px solid #86EFAC;
+    background: #F0FDF4;
+    transition: all 0.3s ease;
+  }
+  .thermo-box.t-warn   { border-color: #F59E0B; background: #FFFBEB; }
+  .thermo-box.t-danger { border-color: #EA580C; background: #FFF7ED; }
+  .thermo-box.t-crit   { border-color: #DC2626; background: #FEF2F2; }
+  .thermo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .thermo-val {
+    font-size: 19px;
+    font-weight: 900;
+    color: #15803D;
+  }
+  .thermo-box.t-warn .thermo-val   { color: #B45309; }
+  .thermo-box.t-danger .thermo-val { color: #C2410C; }
+  .thermo-box.t-crit .thermo-val   { color: #B91C1C; }
+  .thermo-track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22C55E 0%, #FACC15 35%, #F97316 65%, #DC2626 100%);
+    margin: 7px 0 4px;
+    overflow: visible;
+  }
+  .thermo-paris {
+    position: absolute;
+    left: 25%;
+    top: -3px;
+    bottom: -3px;
+    width: 3px;
+    background: #0F172A;
+    z-index: 2;
+  }
+  .thermo-marker {
+    position: absolute;
+    top: -4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3.5px solid #143D2A;
+    transform: translateX(-50%);
+    transition: left 0.35s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    z-index: 3;
+  }
+  .thermo-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .thermo-impact {
+    margin-top: 4px;
+    font-size: 11.8px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #1E293B;
+  }
+  @keyframes floatUp {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2px); }
+  }
+  .hotspot-alert {
+    background: #FFF7ED;
+    border-left: 4px solid #EA580C;
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #7C2D12;
+    margin-bottom: 0;
+  }
+
+  .champion-banner {
+    display: none;
+    background: linear-gradient(135deg, #143D2A 0%, #2E7D32 100%);
+    color: #fff;
+    border-radius: 13px;
+    padding: 13px 16px;
+    margin-bottom: 12px;
+    border: 2px solid #F59E0B;
+  }
+  .champion-banner.show { display: block; }
+  .champion-banner strong { color: #FEF08A; font-size: 15px; display: block; margin-bottom: 4px; }
+  .champion-banner p { margin: 0; font-size: 13px; color: #ECFDF5; line-height: 1.55; }
+
+  /* Module 2 */
+  .switch-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border: 2px solid #E2E8F0;
+    border-radius: 12px;
+    background: #F8FAFC;
+    margin-bottom: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .switch-item.on { border-color: #16A34A; background: #F0FDF4; }
+  .switch-item input { width: 21px; height: 21px; accent-color: #16A34A; cursor: pointer; flex-shrink: 0; }
+  .save-pill {
+    background: #DCFCE7; color: #166534;
+    font-size: 12px; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .bar-compare { margin: 12px 0; }
+  .cmp-row { margin-bottom: 11px; }
+  .cmp-label { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+  .cmp-track { height: 22px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .cmp-fill {
+    height: 100%; border-radius: 999px; transition: width 0.35s ease;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 10px; color: #fff; font-size: 12px; font-weight: 800;
+  }
+  .mult-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px; }
+  .mult-card {
+    background: #ECFDF5; border: 1.5px solid #86EFAC;
+    border-radius: 12px; padding: 10px 8px; text-align: center;
+  }
+  .mult-card.hero { background: #143D2A; border-color: #143D2A; color: #fff; }
+  .mult-val { font-size: 19px; font-weight: 900; color: #166534; }
+  .mult-card.hero .mult-val { color: #FEF08A; }
+  .mult-sub { font-size: 11.5px; font-weight: 700; opacity: 0.85; }
+
+  /* Module 3 */
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 800; color: var(--forest); margin-bottom: 5px; }
+  .form-group textarea, .form-group input[type="text"] {
+    width: 100%; border: 1.5px solid #CBD5E1; border-radius: 10px;
+    padding: 9px 12px; font-size: 14.5px; font-family: inherit;
+  }
+  .self-check-list {
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 14px;
+  }
+  .self-check-list label {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 13.5px; font-weight: 700; margin-bottom: 7px; cursor: pointer;
+  }
+  .self-check-list label:last-child { margin-bottom: 0; }
+  .self-check-list input { width: 18px; height: 18px; accent-color: #16A34A; margin-top: 2px; }
+
+  .pledge-card {
+    background: #fff; border: 3px solid #143D2A; border-radius: 18px;
+    overflow: hidden; box-shadow: 0 10px 26px rgba(20,61,42,0.14);
+  }
+  .pledge-top {
+    background: linear-gradient(135deg, #143D2A, #3F7E44);
+    color: #fff; padding: 15px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .pledge-body { padding: 16px 20px; font-size: 14px; }
+  .pledge-quote {
+    background: #F0FDF4; border-left: 5px solid #16A34A;
+    padding: 11px 14px; border-radius: 8px;
+    font-size: 15px; font-weight: 800; color: #143D2A;
+    margin: 10px 0; line-height: 1.65;
+    word-break: break-word;
+    white-space: pre-line;
+  }
+  .days-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0; }
+  .day-dot {
+    border: 2px dashed #3F7E44; border-radius: 10px;
+    padding: 7px 2px; text-align: center; font-size: 11.5px; font-weight: 800;
+    color: #143D2A; background: #F7FAF6;
+  }
+  .witness-box {
+    border: 1.5px solid #CBD5E1; border-radius: 10px;
+    padding: 9px 12px; font-size: 12.5px; color: #475569;
+    margin-bottom: 10px; background: #F8FAFC;
+  }
+  .preview-checks {
+    background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px;
+    padding: 9px 12px; font-size: 12.5px; color: #78350F;
+  }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 11px 16px;
+    font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+    transition: transform 0.12s ease, opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: #143D2A; color: #fff; }
+  .btn-emerald { background: #16A34A; color: #fff; }
+  .btn-amber   { background: #F59E0B; color: #143D2A; }
+  .btn-outline { background: #fff; color: #143D2A; border: 2px solid #143D2A; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { height: auto !important; overflow: visible !important; display: block !important; background: #fff; }
+    header, .stepper-wrap, #panel1, #panel2, .no-print { display: none !important; }
+    main { margin: 0; padding: 0; max-width: 100%; overflow: visible !important; display: block !important; }
+    #panel3 { display: block !important; }
+    .grid-2 { display: block !important; height: auto !important; }
+    .card, .scroll-area { height: auto !important; overflow: visible !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+    .pledge-card { box-shadow: none; border: 2.5px solid #143D2A; }
+    .pledge-top, .pledge-quote, .day-dot, .preview-checks {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="badge-sdg">龍埔國小 115上 六年級國際教育｜SDG 13 氣候行動</div>
+      <h1>🕵️‍♂️ 校園碳足跡偵探 × 7 日微氣候行動模擬器</h1>
+    </div>
+    <div class="student-bar">
+      <label for="stuClass">班級</label>
+      <select id="stuClass" onchange="updateAll()">
+        <option>601</option><option>602</option><option>603</option>
+        <option>604</option><option>605</option><option>606</option>
+        <option>607</option><option selected>608</option><option>609</option>
+      </select>
+      <label for="stuSeat">座號</label>
+      <input id="stuSeat" type="number" min="1" max="35" value="1" oninput="updateAll()" />
+      <label for="stuName">姓名</label>
+      <input id="stuName" type="text" placeholder="請輸入姓名" oninput="updateAll()" />
+      <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊 音效開</button>
+    </div>
+  </div>
+</header>
+
+<div class="stepper-wrap">
+  <div class="stepper">
+    <div class="step-tab active" id="tab1">
+      <div class="step-circle">1</div>
+      <div><strong>步驟一：一日生活碳偵探</strong><small>五大面向可複選・真實盤點日常排碳（4 分鐘）</small></div>
+    </div>
+    <div class="step-tab" id="tab2">
+      <div class="step-circle">2</div>
+      <div><strong>步驟二：減碳實驗室</strong><small>撥動開關看 Before / After 與 250 人乘數效應（5 分鐘）</small></div>
+    </div>
+    <div class="step-tab" id="tab3">
+      <div class="step-circle">3</div>
+      <div><strong>步驟三：7 日微氣候承諾卡</strong><small>寫下具體行動＋列印／另存 PDF（7 分鐘）</small></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- ==================== PANEL 1: MODULE 1 (5 DIMENSIONS, MULTI-SELECT) ==================== -->
+  <section id="panel1" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="flex-shrink:0;">
+          <span>📋 請複選「昨天或近期」真實發生的生活與校園情況</span>
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="resetModule1()">↺ 清空重選</button>
+        </div>
+        <div class="scroll-area" id="m1Options"></div>
+      </div>
+
+      <div class="card sticky-right">
+        <div class="card-title" style="flex-shrink:0;margin-bottom:8px;"><span>👣 個人碳足跡標章即時診斷</span></div>
+        <div class="diag-stack">
+          <div id="fpBadge" class="fp-badge">
+            <div class="fp-foot">
+              <span style="font-size:18px;line-height:1;">👣</span>
+              <span style="font-size:9px;font-weight:900;color:#166534;">CO₂e</span>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:11.5px;font-weight:700;color:#475569;">已勾選 <strong id="m1Count">0</strong> 項・單日預估碳足跡</div>
+              <div class="fp-num"><span id="m1TotalKg">0.0</span> <span style="font-size:13.5px;">kg CO₂e</span></div>
+            </div>
+            <div style="text-align:right;">
+              <span id="m1StatusPill" class="fp-status">🟢 低碳模範</span>
+              <div style="font-size:10px;color:#64748B;margin-top:2px;">≤2.5低 / 2.6-5.0中 / ≥5.1高</div>
+            </div>
+          </div>
+
+          <div class="kpi-mini-grid">
+            <div class="kpi-mini">
+              <div style="font-weight:800;color:#0284C7;">⚡ 今日家電耗電與燃煤</div>
+              <div>約 <strong id="m1Kwh" class="big-num" style="color:#0284C7;">0.0</strong> 度電（耗煤 <strong id="m1Coal" style="color:#475569;">0.0</strong> kg）</div>
+            </div>
+            <div class="kpi-mini">
+              <div style="font-weight:800;color:#166534;">🌳 全六年級 250 人年需吸碳</div>
+              <div>約需種下 <strong id="m1TreesNeeded" class="big-num" style="color:#166534;">0</strong> 棵大樹！</div>
+            </div>
+          </div>
+
+          <div class="viz-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13px;color:#143D2A;">🎈 排碳氣球累計（🔴100｜🟠10｜🔵1）</strong>
+              <strong style="font-size:15.5px;color:#D97706;"><span id="m1Balloons">0</span> 顆氣球</strong>
+            </div>
+            <div id="balloonFormula" class="b-legend">尚未產生排碳氣球</div>
+            <div id="balloonCloud" class="balloon-cloud"></div>
+          </div>
+
+          <div id="thermoBox" class="thermo-box">
+            <div class="thermo-head">
+              <strong style="font-size:13px;color:#143D2A;">🌡️ 地球發燒溫度計（全球 80 億人連動推估）</strong>
+              <span id="m1TempVal" class="thermo-val">+1.5°C</span>
+            </div>
+            <div class="thermo-track">
+              <div class="thermo-paris" title="巴黎協定 1.5°C 防線"></div>
+              <div id="m1TempMarker" class="thermo-marker" style="left:25%;"></div>
+            </div>
+            <div class="thermo-scale">
+              <span>+1.0°C</span>
+              <span style="color:#0F172A;">▲ 1.5°C防線</span>
+              <span>+2.5°C</span>
+              <span>+4.0°C+</span>
+            </div>
+            <div id="m1TempImpact" class="thermo-impact"></div>
+          </div>
+
+          <div id="m1Hotspot" class="hotspot-alert"></div>
+        </div>
+
+        <div class="card-footer-fixed">
+          <button class="btn btn-primary" style="width:100%;padding:9px 14px;" onclick="goStep(2)">下一步：進入「步驟二：減碳實驗室」 ➔</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 2: STEP 2 ==================== -->
+  <section id="panel2" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="flex-shrink:0;">
+          <span id="m2Title">🎛️ 撥動開關：試試微調 1～3 個生活與校園習慣！</span>
+          <span id="m2SubHint" style="font-size:12px;color:#166534;">勾選你覺得「做得到」的行動</span>
+        </div>
+        <div class="scroll-area">
+          <div id="championBanner" class="champion-banner">
+            <strong>🏆 太棒了！你已是「龍埔低碳模範生」（單日排碳已守在 +1.5°C 防線內）！</strong>
+            <p>既然你自己已經做得很好，現在解鎖 <strong>👑 氣候領航員（影響力擴散）</strong> 進階任務：從「改善自己（減法）」升級為「穩定維持 ＋ 帶動家人與同學一起減碳（乘法）」！</p>
+          </div>
+          <div id="m2Switches"></div>
+        </div>
+      </div>
+
+      <div class="card sticky-right">
+        <div class="card-title" style="flex-shrink:0;"><span>📊 Before vs. After 減碳效果對比</span></div>
+        <div class="scroll-area">
+          <div class="bar-compare">
+            <div class="cmp-row">
+              <div class="cmp-label"><span>原本單日排碳（Before）</span><span id="m2BeforeTxt">0.0 kg</span></div>
+              <div class="cmp-track"><div id="m2BeforeBar" class="cmp-fill" style="width:80%;background:#64748B;">0.0 kg</div></div>
+            </div>
+            <div class="cmp-row">
+              <div class="cmp-label"><span>微調後單日排碳（After）</span><span id="m2AfterTxt" style="color:#86EFAC;">0.0 kg</span></div>
+              <div class="cmp-track"><div id="m2AfterBar" class="cmp-fill" style="width:40%;background:#22C55E;">0.0 kg</div></div>
+            </div>
+          </div>
+
+          <div class="viz-box" style="background:#F0FDF4;border-color:#86EFAC;">
+            <div style="font-size:14.5px;font-weight:800;color:#166534;">
+              🎉 每天成功少排 <span id="m2DailySave" style="font-size:20px;">0.0</span> kg CO₂e（少吹 <span id="m2SaveBalloons">0</span> 顆氣球！）
+            </div>
+            <div style="font-size:13.5px;font-weight:800;color:#0F766E;margin-top:5px;">
+              🌡️ 地球升溫連動降溫：<span id="m2TempBefore" style="color:#DC2626;">+2.4°C</span> ➔ <span id="m2TempAfter" style="color:#15803D;font-size:16px;">+1.6°C</span>
+              <span id="m2TempDiff" style="font-size:12px;color:#166534;"></span>
+            </div>
+          </div>
+
+          <div class="card-title" style="margin-top:12px;margin-bottom:4px;">
+            <span>🚀 龍埔六年級「乘數效應」大揭密</span>
+          </div>
+          <div class="mult-grid">
+            <div class="mult-card">
+              <div class="mult-sub">你自己 × 7 天</div>
+              <div class="mult-val" id="multSelf7">0.0 kg</div>
+              <div class="mult-sub">1 週減碳量</div>
+            </div>
+            <div class="mult-card">
+              <div class="mult-sub">全班 28 人 × 7 天</div>
+              <div class="mult-val" id="multClass7">0 kg</div>
+              <div class="mult-sub">全班 1 週</div>
+            </div>
+            <div class="mult-card hero">
+              <div class="mult-sub">龍埔六年級 250 人 × 7 天</div>
+              <div class="mult-val" id="multGrade7">0 kg</div>
+              <div class="mult-sub">≈ 拯救 <span id="multTrees">0</span> 棵樹年吸碳！</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer-fixed">
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn btn-outline" onclick="goStep(1)">⬅ 回步驟一修改</button>
+            <button class="btn btn-emerald" style="flex:1;" onclick="applySelectedActionsToPledge(); goStep(3);">帶入行動：進入步驟三生成承諾卡 ➔</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 3: STEP 3 ==================== -->
+  <section id="panel3" class="panel">
+    <div class="grid-2">
+      <div class="card no-print">
+        <div class="card-title" style="flex-shrink:0;"><span>✍️ 編輯我的「7 日微氣候行動承諾卡」</span></div>
+        <div class="scroll-area">
+          <div class="form-group">
+            <label for="pledgeText">1. 我的具體 SMART 微氣候行動：</label>
+            <textarea id="pledgeText" rows="5" oninput="updateAll()" placeholder="例如：&#10;1. 每天營養午餐吃多少打多少不留廚餘&#10;2. 下課主動將教室大屏休眠"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="campusIdea">2. 我給龍埔校園的 1 個減碳妙點子（選填）：</label>
+            <input id="campusIdea" type="text" oninput="updateAll()" placeholder="例如：每班設立「大屏與載具節能小天使」，下課記得關螢幕與拔充電！" />
+          </div>
+
+          <div class="form-group">
+            <label>3. 單元四學習目標自我檢核（與紙本【附件三】同步對齊）：</label>
+            <div class="self-check-list">
+              <label><input type="checkbox" id="chk1" onchange="updateAll()" /> 我能清楚說出「天氣」與「氣候變遷」的不同。</label>
+              <label><input type="checkbox" id="chk2" onchange="updateAll()" /> 我能理解全球暖化對不同國家的影響，並關心氣候正義與當地調適智慧。</label>
+              <label><input type="checkbox" id="chk3" onchange="updateAll()" /> 我已經找到自己日常生活中最容易減碳的行動，並願意開始執行！</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer-fixed">
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn btn-outline" onclick="goStep(2)">⬅ 回步驟二實驗室</button>
+            <button class="btn btn-emerald" style="flex:1;" onclick="window.print()">🖨️ 列印 / 另存 PDF（上傳 Classroom 或貼牆）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Pledge Card Preview (Scrolls cleanly inside its own fixed card frame!) -->
+      <div class="card" style="padding:12px;">
+        <div class="scroll-area">
+          <div class="pledge-card" id="pledgeCardPreview">
+          <div class="pledge-top">
+            <div>
+              <div style="font-size:11.5px;opacity:0.9;font-weight:700;">龍埔國小 115上 六年級國際教育｜SDG 13 氣候行動</div>
+              <div style="font-size:20px;font-weight:900;margin-top:2px;">🌱 我的 7 日微氣候行動承諾卡</div>
+            </div>
+            <div id="cardRankBadge" style="background:#F59E0B;color:#143D2A;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:900;">
+              🌟 減碳偵探
+            </div>
+          </div>
+
+          <div class="pledge-body">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:800;color:#143D2A;border-bottom:1px solid #E2E8F0;padding-bottom:8px;">
+              <span>班級：<span id="pClass">608</span> 班</span>
+              <span>座號：<span id="pSeat">1</span> 號</span>
+              <span>姓名：<span id="pName">（未填寫）</span></span>
+            </div>
+
+            <div style="margin-top:10px;font-size:13px;font-weight:800;color:#475569;">我的專屬 7 日微氣候承諾：</div>
+            <div class="pledge-quote" id="pQuote">請先於步驟二勾選減碳行動，或在左側輸入具體承諾！</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:9px;padding:8px 10px;font-size:12.5px;">
+                <strong style="color:#143D2A;">👣 我的碳排變化</strong><br/>
+                <span id="pCarbonChange">0.0 kg ➔ 0.0 kg / 天</span>
+              </div>
+              <div style="background:#ECFDF5;border:1px solid #86EFAC;border-radius:9px;padding:8px 10px;font-size:12.5px;">
+                <strong style="color:#166534;">🚀 7 日個人 / 全六年級減碳</strong><br/>
+                <span id="pWeekSave">個人 0.0 kg｜全六年級 0 kg</span>
+              </div>
+            </div>
+
+            <div style="font-size:12.5px;font-weight:800;color:#143D2A;">🏫 給龍埔校園的減碳提案：<span id="pCampusIdea" style="font-weight:600;color:#334155;">（尚未填寫）</span></div>
+
+            <div style="margin-top:10px;font-size:12.5px;font-weight:800;color:#143D2A;">📅 7 日實踐打卡紀錄格（完成打勾 ✓）：</div>
+            <div class="days-row">
+              <div class="day-dot">Day 1<br/>☐</div>
+              <div class="day-dot">Day 2<br/>☐</div>
+              <div class="day-dot">Day 3<br/>☐</div>
+              <div class="day-dot">Day 4<br/>☐</div>
+              <div class="day-dot">Day 5<br/>☐</div>
+              <div class="day-dot">Day 6<br/>☐</div>
+              <div class="day-dot">Day 7<br/>☐</div>
+            </div>
+
+            <div class="witness-box">
+              <div><strong>🤝 同儕／家長見證簽名：</strong>______________________　<strong>鼓勵一句話：</strong>____________________</div>
+              <div style="margin-top:5px;"><strong>💡 7 日實踐遇到的困難與解決小撇步（第 21 週結業檢視）：</strong>__________________________________</div>
+            </div>
+
+            <div class="preview-checks">
+              <div style="font-weight:800;margin-bottom:3px;">✅ 單元四學習目標自我檢核（同步【附件三】）：</div>
+              <div id="pChk1">☐ 我能清楚說出「天氣」與「氣候變遷」的不同。</div>
+              <div id="pChk2">☐ 我能理解全球暖化對不同國家的影響，並關心氣候正義與當地調適智慧。</div>
+              <div id="pChk3">☐ 我已經找到自己日常生活中最容易減碳的行動，並願意開始執行！</div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Dynamic height Canvas for zero-clipping PNG export -->
+<canvas id="exportCanvas" width="1200" height="1650" style="display:none;"></canvas>
+
+<script>
+// === Expanded 5 Real-Life Dimensions (Multi-Select!) ===
+const CATEGORIES = [
+  {
+    key: "food", title: "1. 🍽️ 飲食面（校內午餐與校外餐飲）",
+    options: [
+      { id: "f_veg",      label: "多吃在地蔬食／無肉餐", kg: 0.2, lvl: "low" },
+      { id: "f_clean",    label: "營養午餐吃光光、無廚餘", kg: 0.3, lvl: "low" },
+      { id: "f_drink",    label: "買手搖飲或瓶裝飲料", kg: 0.5, lvl: "mid" },
+      { id: "f_takeout",  label: "外食且使用一次性免洗餐具／塑膠袋", kg: 0.6, lvl: "mid" },
+      { id: "f_buffet",   label: "吃吃到飽卻拿太多、浪費食材", kg: 1.4, lvl: "high" },
+      { id: "f_hotpot",   label: "常吃火鍋（肉盤多、電磁爐久煮）或紅肉大餐", kg: 1.6, lvl: "high" }
+    ]
+  },
+  {
+    key: "home_elec", title: "2. 🏠 居家用電面（依家電「能源效率分級／節能標章」連動排碳與耗電）",
+    options: [
+      { id: "he_off",     label: "隨手關燈、拔除不用的待機插頭", kg: 0.2, lvl: "low", scalable: false },
+      { id: "he_ac26",    label: "冷氣開 26°C 以上配電風扇（1級節能標章更省電）", kg: 0.4, lvl: "low", scalable: true },
+      { id: "he_screen",  label: "長時間開電視／電腦／遊戲機或待機不關", kg: 0.6, lvl: "mid", scalable: true },
+      { id: "he_dehum",   label: "除濕機／加濕器／空氣清淨機整天運轉", kg: 0.8, lvl: "mid", scalable: true },
+      { id: "he_heater",  label: "長時間使用電暖器或冷氣開低於 23°C", kg: 1.3, lvl: "high", scalable: true }
+    ]
+  },
+  {
+    key: "school_elec", title: "3. 🏫 學校用電面（教室設備與節電標章管理）",
+    options: [
+      { id: "se_stairs",  label: "下課隨手關燈、走樓梯不搭電梯（省電模範）", kg: 0.1, lvl: "low" },
+      { id: "se_device",  label: "數位載具（Chromebook／平板）亮度全開或過度充電", kg: 0.4, lvl: "mid" },
+      { id: "se_board",   label: "教室大屏（電子白板）下課忘記休眠或關機", kg: 0.5, lvl: "mid" },
+      { id: "se_emptyac", label: "教室沒人（去科任課）1級變頻冷氣／電扇仍空轉", kg: 0.9, lvl: "high" }
+    ]
+  },
+  {
+    key: "transport", title: "4. 🚗 交通移動面（上下學與出遊）",
+    options: [
+      { id: "tr_walk",    label: "步行／騎腳踏車上學", kg: 0.0, lvl: "low" },
+      { id: "tr_bus",     label: "搭公車／捷運等大眾運輸", kg: 0.3, lvl: "low" },
+      { id: "tr_moto",    label: "家長騎機車接送", kg: 0.6, lvl: "mid" },
+      { id: "tr_car",     label: "家長開汽車單獨接送", kg: 1.5, lvl: "high" }
+    ]
+  },
+  {
+    key: "clothing", title: "5. 👕 衣著與消費購物面",
+    options: [
+      { id: "cl_bottle",  label: "自備水壺與環保餐具、紙張雙面用", kg: 0.1, lvl: "low" },
+      { id: "cl_second",  label: "穿恩典牌二手衣／珍惜舊物不亂買", kg: 0.1, lvl: "low" },
+      { id: "cl_parcel",  label: "衝動網購包裹（過度緩衝包材與貨運）", kg: 0.8, lvl: "mid" },
+      { id: "cl_fashion", label: "購買快時尚新衣或高單價／高碳排鞋服品項", kg: 1.3, lvl: "high" }
+    ]
+  }
+];
+
+// Build lookup map
+const OPT_MAP = {};
+CATEGORIES.forEach(c => c.options.forEach(o => { OPT_MAP[o.id] = { ...o, catKey: c.key, catTitle: c.title }; }));
+
+// Energy Efficiency Grade Multipliers (Taiwan Energy Efficiency Rating 1~5 + Energy Label)
+const ENERGY_GRADES = {
+  1: { mult: 0.70, label: "1 級能源效率＋節能標章", desc: "最省電！碳排與燃煤資源省 30%" },
+  3: { mult: 1.00, label: "3 級能源效率（一般家電）", desc: "標準耗電與排碳基準" },
+  5: { mult: 1.35, label: "5 級老舊高耗電（無標章）", desc: "多耗 35% 電力與燃煤資源！" }
+};
+
+// Step 2: 10 Rich, Concrete Daily & Campus Habit Switches across all 5 dimensions
+const LAB_ACTIONS = [
+  { id: "act_food1",   cat: "food",        title: "🍽️ 午餐光盤不剩食：吃多少打多少，火鍋／吃到飽不浪費食材", desc: "避免浪費食物背後的農耕、冷鏈運輸與烹煮排碳", baseSave: 0.65, pledge: "每天營養午餐吃多少打多少不留廚餘，吃火鍋或吃到飽不浪費食材" },
+  { id: "act_food2",   cat: "food",        title: "🥗 每週至少 1 天「多蔬食／少紅肉」＋外食自備環保餐具水壺", desc: "減少紅肉高排碳與一次性免洗餐具、手搖飲塑膠杯", baseSave: 0.55, pledge: "每週至少 1 天多蔬食少紅肉，外食自備環保餐具與水壺不買瓶裝飲" },
+  { id: "act_home1",   cat: "home_elec",   title: "❄️ 居家溫控節能：冷氣 26–28°C 配風扇、除濕機／電暖器設定定時", desc: "冷氣調高 1°C 省電 6%，避免高功率除濕機與電暖器長時間空轉", baseSave: 0.65, pledge: "家中冷氣維持 26°C 以上配電風扇，除濕機與電暖器設定定時使用" },
+  { id: "act_home2",   cat: "home_elec",   title: "🔌 居家「1 級節能標章」＋隨手關燈、睡前拔除待機電器插頭", desc: "1 級節能家電省電 30%，拔除電視／遊戲機待機插頭省下隱形耗電", baseSave: 0.45, pledge: "家中優先使用 1 級節能標章家電，隨手關燈並拔除待機插頭" },
+  { id: "act_school1", cat: "school_elec", title: "🖥️ 校園「大屏與載具」節能小天使：下課關電子白板、載具充飽即拔", desc: "教室大屏下課休眠、Chromebook 調適中亮度，減少班級數位耗電", baseSave: 0.40, pledge: "擔任大屏與載具節能小天使，下課提醒關閉電子白板並管理平板充電" },
+  { id: "act_school2", cat: "school_elec", title: "🚶 空教室斷電＋走樓梯：去科任課前關冷氣電燈、少搭電梯", desc: "杜絕空教室冷氣電扇空轉，走樓梯既省電又健康", baseSave: 0.45, pledge: "去科任課離開教室前確實關燈與冷氣電扇，在校多走樓梯不搭電梯" },
+  { id: "act_trans1",  cat: "transport",   title: "🚲 綠色上學去：住家離校近時，每週至少 3 天步行或騎腳踏車", desc: "零尾氣排放，最直接省下短距離接送的碳足跡", baseSave: 0.65, pledge: "住家離校近時，每週至少 3 天步行或騎腳踏車上學" },
+  { id: "act_trans2",  cat: "transport",   title: "🚌 改搭大眾運輸或汽車共乘：搭公車捷運、與鄰居同學共乘接送", desc: "分攤交通碳排，大幅降低單獨開車接送的排碳量", baseSave: 0.50, pledge: "外出優先搭乘公車捷運，或與鄰居同學共乘減少單獨開車" },
+  { id: "act_cloth1",  cat: "clothing",    title: "📄 紙張雙面用與文具珍惜：考卷背面當計算紙、鉛筆盒物盡其用", desc: "減少砍伐樹木與造紙耗水排碳（銜接主題三循環減量）", baseSave: 0.30, pledge: "落實紙張雙面使用、善用回收計算紙並珍惜現有文具" },
+  { id: "act_cloth2",  cat: "clothing",    title: "👕 理性衣著與消費：不衝動網購高碳排新衣鞋、多穿舊衣或二手衣", desc: "克制「想要」慾望、減少網購過度包材與快時尚碳足跡", baseSave: 0.60, pledge: "不衝動網購或買快時尚高碳排鞋服，多穿舊衣與恩典牌二手衣" }
+];
+
+// Step 2 (Advanced Influence Mode for Low-Carbon Champions: 5 concrete ripple actions)
+const CHAMPION_ACTIONS = [
+  { id: "inf_buddy", title: "👨‍👩‍👧 帶動 1 位家人或好朋友加入低碳行動（影響力 ×2）", desc: "把你的好習慣分享給身邊的人，一起少用免洗餐具或步行上學", save: 1.0, pledge: "主動邀請至少 1 位家人或好朋友加入我的低碳生活習慣" },
+  { id: "inf_class", title: "🖥️ 擔任班級「大屏、載具與關燈」節能巡守員", desc: "下課主動提醒全班關閉電子白板大屏、載具省電與隨手關燈", save: 1.1, pledge: "擔任班級節能巡守員，下課提醒關大屏、載具省電與隨手關燈" },
+  { id: "inf_lunch", title: "🍱 號召同桌同學響應「營養午餐光盤行動」不留廚餘", desc: "午餐打菜互相提醒量力而為，讓全桌一起大幅減少食物碳足跡", save: 0.9, pledge: "號召同桌同學響應營養午餐光盤行動，吃多少打多少不留廚餘" },
+  { id: "inf_home",  title: "🏷️ 回家當「家庭節能健檢師」（檢查 1 級節能標章與定時）", desc: "與家人一起檢查冷氣／除濕機能源效率分級與定時設定，帶動全家省電", save: 0.8, pledge: "與家人一起幫家中電器做節能健檢，落實冷氣 26°C 配風扇與定時管理" },
+  { id: "inf_share", title: "📣 分享 1 個「六大洲氣候調適智慧」或減碳妙招給家人", desc: "透過教育與倡議擴大影響力（呼應聯合國 SDG 13 核心宣言）", save: 0.6, pledge: "向家人分享 1 個世界氣候調適智慧與生活減碳小妙招" }
+];
+
+// Realistic default multi-select baseline
+const state = {
+  homeEnergyGrade: 3, // 1, 3, or 5
+  selectedOpts: new Set(["f_clean", "f_takeout", "he_dehum", "se_board", "tr_moto", "cl_bottle"]),
+  selectedActions: new Set(["act_food1", "act_school1"]),
+  selectedChampionActions: new Set(["inf_buddy", "inf_class"]),
+  soundOn: true
+};
+
+function isLowCarbonChampion() {
+  if (state.selectedOpts.size < 2) return false;
+  let total = 0;
+  for (const id of state.selectedOpts) {
+    const o = OPT_MAP[id];
+    if (!o) continue;
+    if (o.lvl !== "low") return false;
+    total += getOptKg(o);
+  }
+  return total <= 1.25;
+}
+
+function getOptKg(opt) {
+  if (opt.catKey === "home_elec" && opt.scalable) {
+    return +(opt.kg * ENERGY_GRADES[state.homeEnergyGrade].mult).toFixed(2);
+  }
+  return opt.kg;
+}
+
+function setEnergyGrade(g) {
+  state.homeEnergyGrade = g;
+  playTone(g === 1 ? 720 : (g === 3 ? 520 : 340), 0.09);
+  renderModule1();
+  renderModule2Switches();
+  updateAll();
+}
+
+// IPCC-grounded linear correlation between per-capita daily CO2e & end-of-century global warming (°C)
+function calcEarthTemp(dailyKg) {
+  // 0.0 kg -> +1.1°C (already committed warming), 1.5 kg -> +1.5°C (Paris target), 5.0 kg -> +2.9°C, 8.0+ kg -> +4.0°C+
+  const temp = 1.1 + dailyKg * 0.36;
+  return +Math.min(4.5, Math.max(1.1, temp)).toFixed(1);
+}
+
+// Lightweight Web Audio API sound feedback
+let audioCtx = null;
+function playTone(freq = 520, dur = 0.08) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  document.getElementById("soundToggle").textContent = state.soundOn ? "🔊 音效開" : "🔇 靜音";
+}
+
+function resetModule1() {
+  state.selectedOpts.clear();
+  playTone(380, 0.08);
+  renderModule1();
+  updateAll();
+}
+
+function goStep(n) {
+  playTone(460 + n * 80, 0.09);
+  [1, 2, 3].forEach(i => {
+    document.getElementById("panel" + i).classList.toggle("active", i === n);
+    document.getElementById("tab" + i).classList.toggle("active", i === n);
+  });
+  document.querySelectorAll(`#panel${n} .scroll-area`).forEach(el => { el.scrollTop = 0; });
+  updateAll();
+}
+
+function renderModule1() {
+  const host = document.getElementById("m1Options");
+  host.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const block = document.createElement("div");
+    block.className = "cat-block";
+    block.innerHTML = `<div class="cat-head"><span>${cat.title}</span><span class="multi-hint">✓ 可複選</span></div>`;
+
+    // Add interactive Taiwan Energy Efficiency Rating selector inside Home Electricity
+    if (cat.key === "home_elec") {
+      const g = state.homeEnergyGrade;
+      const ebar = document.createElement("div");
+      ebar.className = "energy-bar";
+      ebar.innerHTML = `
+        <div class="energy-bar-top">
+          <span>🏷️ 選擇家中主要家電的「能源效率分級／節能標章」：</span>
+          <span style="color:#0F766E;">${ENERGY_GRADES[g].desc}</span>
+        </div>
+        <div class="grade-btns">
+          <button type="button" class="grade-btn ${g===1?'active-g1':''}" onclick="setEnergyGrade(1)">🟢 1 級＋節能標章<br/><small>省電 30%（×0.7）</small></button>
+          <button type="button" class="grade-btn ${g===3?'active-g3':''}" onclick="setEnergyGrade(3)">🟡 3 級能源效率<br/><small>一般耗電（×1.0）</small></button>
+          <button type="button" class="grade-btn ${g===5?'active-g5':''}" onclick="setEnergyGrade(5)">🔴 5 級老舊無標章<br/><small>多耗電 35%（×1.35）</small></button>
+        </div>
+      `;
+      block.appendChild(ebar);
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "opt-grid";
+    cat.options.forEach(opt => {
+      const isSel = state.selectedOpts.has(opt.id);
+      const effKg = getOptKg({ ...opt, catKey: cat.key });
+      const btn = document.createElement("button");
+      btn.className = "opt-btn" + (isSel ? " selected" : "");
+      const lvlTxt = opt.lvl === "low" ? "🟢 低碳" : (opt.lvl === "mid" ? "🟡 中碳" : "🔴 高碳");
+      const kwhHint = (cat.key === "home_elec" || cat.key === "school_elec")
+        ? `（約 ${(effKg / 0.495).toFixed(1)} 度電）` : "";
+      btn.innerHTML = `
+        <span class="opt-check">${isSel ? "✓" : ""}</span>
+        <div>
+          <span class="opt-name">${opt.label}</span>
+          <span class="opt-kg lvl-${opt.lvl}">👣 +${effKg.toFixed(2)} kg${kwhHint}</span>
+        </div>
+      `;
+      btn.onclick = () => {
+        if (state.selectedOpts.has(opt.id)) {
+          state.selectedOpts.delete(opt.id);
+          playTone(380, 0.06);
+        } else {
+          state.selectedOpts.add(opt.id);
+          playTone(opt.lvl === "low" ? 660 : (opt.lvl === "mid" ? 500 : 340), 0.08);
+        }
+        renderModule1();
+        renderModule2Switches();
+        updateAll();
+      };
+      grid.appendChild(btn);
+    });
+    block.appendChild(grid);
+    host.appendChild(block);
+  });
+}
+
+function getCategorySums() {
+  const sums = { food: 0, home_elec: 0, school_elec: 0, transport: 0, clothing: 0 };
+  state.selectedOpts.forEach(id => {
+    const o = OPT_MAP[id];
+    if (o) sums[o.catKey] = +(sums[o.catKey] + getOptKg(o)).toFixed(2);
+  });
+  return sums;
+}
+
+function getActionSave(act, catSums) {
+  const catVal = catSums[act.cat] || 0;
+  // Scale savings realistically with what student selected in that category, with a sensible floor
+  return +Math.max(act.baseSave * 0.5, Math.min(act.baseSave * 1.4, catVal * 0.65)).toFixed(2);
+}
+
+function renderModule2Switches() {
+  const host = document.getElementById("m2Switches");
+  const catSums = getCategorySums();
+  const champ = isLowCarbonChampion();
+  const banner = document.getElementById("championBanner");
+  const m2Title = document.getElementById("m2Title");
+  const m2Sub = document.getElementById("m2SubHint");
+
+  banner.classList.toggle("show", champ);
+  host.innerHTML = "";
+
+  if (champ) {
+    m2Title.textContent = "👑 氣候領航員進階任務：把你的低碳影響力擴散出去！";
+    m2Sub.textContent = "個人已達標，改以「帶動他人減碳」計算影響力";
+    CHAMPION_ACTIONS.forEach(act => {
+      const isOn = state.selectedChampionActions.has(act.id);
+      const row = document.createElement("label");
+      row.className = "switch-item" + (isOn ? " on" : "");
+      row.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="checkbox" ${isOn ? "checked" : ""} />
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#0F172A;">${act.title}</div>
+            <div style="font-size:12px;color:#64748B;">${act.desc}</div>
+          </div>
+        </div>
+        <span class="save-pill">帶動減碳 -${act.save.toFixed(1)} kg / 天</span>
+      `;
+      const cb = row.querySelector("input");
+      cb.onchange = () => {
+        if (cb.checked) { state.selectedChampionActions.add(act.id); playTone(760, 0.09); }
+        else { state.selectedChampionActions.delete(act.id); playTone(440, 0.07); }
+        renderModule2Switches();
+        updateAll();
+      };
+      host.appendChild(row);
+    });
+    return;
+  }
+
+  m2Title.textContent = "🎛️ 撥動開關：試試微調 1～3 個生活與校園習慣！";
+  m2Sub.textContent = "勾選你覺得「做得到」的行動";
+  LAB_ACTIONS.forEach(act => {
+    const isOn = state.selectedActions.has(act.id);
+    const save = getActionSave(act, catSums);
+    const row = document.createElement("label");
+    row.className = "switch-item" + (isOn ? " on" : "");
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;">
+        <input type="checkbox" ${isOn ? "checked" : ""} />
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#0F172A;">${act.title}</div>
+          <div style="font-size:12px;color:#64748B;">${act.desc}</div>
+        </div>
+      </div>
+      <span class="save-pill">- ${save.toFixed(2)} kg / 天</span>
+    `;
+    const cb = row.querySelector("input");
+    cb.onchange = () => {
+      if (cb.checked) { state.selectedActions.add(act.id); playTone(700, 0.09); }
+      else { state.selectedActions.delete(act.id); playTone(420, 0.07); }
+      renderModule2Switches();
+      updateAll();
+    };
+    host.appendChild(row);
+  });
+}
+
+function applySelectedActionsToPledge() {
+  const ta = document.getElementById("pledgeText");
+  if (isLowCarbonChampion()) {
+    const chosen = CHAMPION_ACTIONS.filter(a => state.selectedChampionActions.has(a.id)).map(a => a.pledge);
+    ta.value = chosen.length > 0
+      ? "我承諾未來 7 天穩定維持低碳生活，並發揮領航員影響力：\n" + chosen.map((t, i) => `${i + 1}. ${t}`).join("\n")
+      : "我承諾未來 7 天穩定維持我的低碳生活習慣，並成為身邊同學的好榜樣！";
+  } else {
+    const chosen = LAB_ACTIONS.filter(a => state.selectedActions.has(a.id)).map(a => a.pledge);
+    if (chosen.length > 0) {
+      ta.value = "我承諾未來 7 天做到：\n" + chosen.map((t, i) => `${i + 1}. ${t}`).join("\n");
+    }
+  }
+  updateAll();
+}
+
+function getTotals() {
+  const catSums = getCategorySums();
+  const totalBefore = +(Object.values(catSums).reduce((a, b) => a + b, 0)).toFixed(2);
+  const champ = isLowCarbonChampion();
+  let totalSave = 0;
+  let totalAfter = totalBefore;
+  if (champ) {
+    CHAMPION_ACTIONS.forEach(a => {
+      if (state.selectedChampionActions.has(a.id)) totalSave += a.save;
+    });
+    totalSave = +totalSave.toFixed(2);
+    totalAfter = totalBefore; // Personal footprint stays low; totalSave represents community ripple savings!
+  } else {
+    LAB_ACTIONS.forEach(a => {
+      if (state.selectedActions.has(a.id)) totalSave += getActionSave(a, catSums);
+    });
+    totalSave = totalBefore > 0 ? Math.min(totalSave, +(totalBefore * 0.85).toFixed(2)) : totalSave;
+    totalSave = +totalSave.toFixed(2);
+    totalAfter = Math.max(0.1, +(totalBefore - totalSave).toFixed(2));
+  }
+  return { totalBefore, totalSave, totalAfter, catSums, champ };
+}
+
+function updateAll() {
+  const { totalBefore, totalSave, totalAfter, catSums, champ } = getTotals();
+
+  // --- Module 1 ---
+  document.getElementById("m1Count").textContent = state.selectedOpts.size;
+  document.getElementById("m1TotalKg").textContent = totalBefore.toFixed(1);
+  const badge = document.getElementById("fpBadge");
+  const pill = document.getElementById("m1StatusPill");
+  badge.classList.remove("mid", "high");
+  if (totalBefore <= 2.5) {
+    pill.textContent = "🟢 低碳模範";
+  } else if (totalBefore <= 5.0) {
+    badge.classList.add("mid");
+    pill.textContent = "🟡 中碳提醒";
+  } else {
+    badge.classList.add("high");
+    pill.textContent = "🔴 高碳警報";
+  }
+
+  const balloons = Math.round(totalBefore * 50);
+  document.getElementById("m1Balloons").textContent = balloons;
+  const cloud = document.getElementById("balloonCloud");
+  const formulaEl = document.getElementById("balloonFormula");
+  const b100 = Math.floor(balloons / 100);
+  const b10  = Math.floor((balloons % 100) / 10);
+  const b1   = balloons % 10;
+
+  if (balloons === 0) {
+    formulaEl.textContent = "目前為 0 顆排碳氣球（零碳排放！）";
+    cloud.innerHTML = "";
+  } else {
+    const parts = [];
+    if (b100 > 0) parts.push(`🔴 ${b100} 顆大氣球(×100)`);
+    if (b10  > 0) parts.push(`🟠 ${b10} 顆中氣球(×10)`);
+    if (b1   > 0) parts.push(`🔵 ${b1} 顆小氣球(×1)`);
+    formulaEl.textContent = `換算累計：${parts.join(" ＋ ")} ＝ ${balloons} 顆`;
+
+    let html = "";
+    for (let i = 0; i < b100; i++) html += `<span class="b-dot b-100" title="100 顆排碳氣球" style="animation-delay:${(i%5)*0.2}s;">100</span>`;
+    for (let i = 0; i < b10;  i++) html += `<span class="b-dot b-10"  title="10 顆排碳氣球"  style="animation-delay:${(i%5)*0.22}s;">10</span>`;
+    for (let i = 0; i < b1;   i++) html += `<span class="b-dot b-1"   title="1 顆排碳氣球"   style="animation-delay:${(i%5)*0.25}s;"></span>`;
+    cloud.innerHTML = html;
+  }
+
+  // Linked Earth Temperature & Resource Consumption (IPCC TCRE linear correlation)
+  const tempBefore = calcEarthTemp(totalBefore);
+  const tempAfter = calcEarthTemp(totalAfter);
+  document.getElementById("m1TempVal").textContent = `+${tempBefore.toFixed(1)}°C`;
+  const markerPct = Math.min(96, Math.max(4, ((tempBefore - 1.0) / 3.2) * 100));
+  document.getElementById("m1TempMarker").style.left = markerPct + "%";
+  const tBox = document.getElementById("thermoBox");
+  tBox.classList.remove("t-warn", "t-danger", "t-crit");
+  let impactMsg = "";
+  if (tempBefore <= 1.5) {
+    impactMsg = "🌱 守住巴黎協定 +1.5°C 防線！多數珊瑚礁、極地海冰與台灣沿海生態得以保存。";
+  } else if (tempBefore <= 2.2) {
+    tBox.classList.add("t-warn");
+    impactMsg = "⚠️ 突破 1.5°C 警戒線！台灣夏季 36°C 以上高溫日大增、部分珊瑚白化、暴雨與乾旱加劇。";
+  } else if (tempBefore <= 3.0) {
+    tBox.classList.add("t-danger");
+    impactMsg = "🔥 地球高燒危險！歐洲破 40°C 熱浪成常態、糧食減產菜價飆漲、海平面顯著上升。";
+  } else {
+    tBox.classList.add("t-crit");
+    impactMsg = "🚨 氣候失控紅燈！極地海冰大幅消失、超級颶風與多年乾旱頻發，危及全球人類文明！";
+  }
+  document.getElementById("m1TempImpact").textContent = impactMsg;
+
+  // Electricity kWh & Coal Resource consumption (Taiwan ~0.495 kg CO2e/kWh, ~0.4 kg coal/kWh)
+  const elecKg = +(catSums.home_elec + catSums.school_elec).toFixed(2);
+  const kwh = +(elecKg / 0.495).toFixed(1);
+  const coalKg = +(kwh * 0.4).toFixed(1);
+  document.getElementById("m1Kwh").textContent = kwh.toFixed(1);
+  document.getElementById("m1Coal").textContent = coalKg.toFixed(1);
+
+  const gradeYearKg = Math.round(totalBefore * 250 * 365);
+  const treesNeeded = Math.round(gradeYearKg / 12);
+  document.getElementById("m1TreesNeeded").textContent = treesNeeded.toLocaleString();
+
+  const labelMap = {
+    food: "飲食面", home_elec: "居家用電面", school_elec: "學校用電面",
+    transport: "交通移動面", clothing: "衣著與消費面"
+  };
+  const pairs = Object.entries(catSums).map(([k, v]) => ({ name: labelMap[k], val: v })).sort((a, b) => b.val - a.val);
+  if (totalBefore <= 0) {
+    document.getElementById("m1Hotspot").innerHTML = "🔎 請在左側五大面向勾選昨天或近期真實發生的生活情況！";
+  } else {
+    const pct = Math.round((pairs[0].val / totalBefore) * 100);
+    document.getElementById("m1Hotspot").innerHTML =
+      `🔎 <strong>偵探診斷熱點：</strong>你排碳最高的面向是「<strong>${pairs[0].name}</strong>」（${pairs[0].val.toFixed(1)} kg，佔 ${pct}%），建議在步驟二優先從這裡實驗減碳！`;
+  }
+
+  // --- Module 2 ---
+  document.getElementById("m2BeforeTxt").textContent = `${totalBefore.toFixed(2)} kg / 天`;
+  document.getElementById("m2AfterTxt").textContent = `${totalAfter.toFixed(2)} kg / 天`;
+  const maxRef = Math.max(totalBefore, 1);
+  const bPct = Math.max(18, Math.round((totalBefore / maxRef) * 100));
+  const aPct = Math.max(14, Math.round((totalAfter / maxRef) * 100));
+  const bBar = document.getElementById("m2BeforeBar");
+  const aBar = document.getElementById("m2AfterBar");
+  bBar.style.width = bPct + "%"; bBar.textContent = `${totalBefore.toFixed(1)} kg`;
+  aBar.style.width = aPct + "%"; aBar.textContent = `${totalAfter.toFixed(1)} kg`;
+
+  document.getElementById("m2DailySave").textContent = totalSave.toFixed(2);
+  document.getElementById("m2SaveBalloons").textContent = Math.round(totalSave * 50);
+  document.getElementById("m2TempBefore").textContent = `+${tempBefore.toFixed(1)}°C`;
+  document.getElementById("m2TempAfter").textContent = `+${tempAfter.toFixed(1)}°C`;
+  const tempDrop = +(tempBefore - tempAfter).toFixed(1);
+  document.getElementById("m2TempDiff").textContent = tempDrop > 0 ? `（成功幫地球降溫 -${tempDrop.toFixed(1)}°C！）` : "";
+
+  const self7 = +(totalSave * 7).toFixed(1);
+  const class7 = Math.round(totalSave * 28 * 7);
+  const grade7 = Math.round(totalSave * 250 * 7);
+  const trees7 = Math.max(1, Math.round(grade7 / 12));
+  document.getElementById("multSelf7").textContent = `${self7} kg`;
+  document.getElementById("multClass7").textContent = `${class7.toLocaleString()} kg`;
+  document.getElementById("multGrade7").textContent = `${grade7.toLocaleString()} kg`;
+  document.getElementById("multTrees").textContent = trees7.toLocaleString();
+
+  // --- Module 3 Live Preview ---
+  const cls = document.getElementById("stuClass").value;
+  const seat = document.getElementById("stuSeat").value || "1";
+  const name = document.getElementById("stuName").value.trim() || "（請於上方輸入姓名）";
+  const quote = document.getElementById("pledgeText").value.trim() || "我承諾在接下來 7 天內，每天落實具體減碳小行動，為地球降溫！";
+  const idea = document.getElementById("campusIdea").value.trim() || "（尚未填寫）";
+
+  document.getElementById("pClass").textContent = cls;
+  document.getElementById("pSeat").textContent = seat;
+  document.getElementById("pName").textContent = name;
+  const pq = document.getElementById("pQuote");
+  pq.textContent = quote;
+  // Auto-scale live preview font size too
+  pq.style.fontSize = quote.length > 95 ? "13.5px" : (quote.length > 60 ? "14.5px" : "15.5px");
+
+  document.getElementById("pCampusIdea").textContent = idea;
+  document.getElementById("pCarbonChange").textContent = champ
+    ? `低碳模範 ${totalBefore.toFixed(1)} kg ＋ 帶動減碳 -${totalSave.toFixed(1)} kg / 天`
+    : `${totalBefore.toFixed(1)} kg ➔ ${totalAfter.toFixed(1)} kg / 天`;
+  document.getElementById("pWeekSave").textContent = `個人 ${self7} kg｜全六年級 ${grade7.toLocaleString()} kg`;
+
+  const rank = champ
+    ? "👑 龍埔氣候領航員"
+    : (totalSave >= 1.5 ? "🏆 超級低碳行動家" : (totalSave >= 0.7 ? "🌟 龍埔減碳特派員" : "🌱 微氣候初心者"));
+  document.getElementById("cardRankBadge").textContent = rank;
+
+  const c1 = document.getElementById("chk1").checked;
+  const c2 = document.getElementById("chk2").checked;
+  const c3 = document.getElementById("chk3").checked;
+  document.getElementById("pChk1").textContent = (c1 ? "☑ " : "☐ ") + "我能清楚說出「天氣」與「氣候變遷」的不同。";
+  document.getElementById("pChk2").textContent = (c2 ? "☑ " : "☐ ") + "我能理解全球暖化對不同國家的影響，並關心氣候正義與當地調適智慧。";
+  document.getElementById("pChk3").textContent = (c3 ? "☑ " : "☐ ") + "我已經找到自己日常生活中最容易減碳的行動，並願意開始執行！";
+}
+
+// === Helper: Measure wrapped lines cleanly ===
+function getWrappedLines(ctx, text, maxWidth) {
+  const lines = [];
+  const paragraphs = text.split(/\r?\n/);
+  paragraphs.forEach(para => {
+    let line = "";
+    for (const ch of para) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    if (line || para === "") lines.push(line);
+  });
+  return lines;
+}
+
+// === Native Canvas PNG Export with Auto-Fit Font + Dynamic Height (ZERO CLIPPING!) ===
+function downloadCardPNG() {
+  playTone(800, 0.12);
+  const { totalBefore, totalSave, totalAfter, champ } = getTotals();
+  const cls = document.getElementById("stuClass").value;
+  const seat = document.getElementById("stuSeat").value || "1";
+  const name = document.getElementById("stuName").value.trim() || "未填姓名";
+  const quote = document.getElementById("pledgeText").value.trim() || "我承諾在接下來 7 天內落實具體減碳小行動！";
+  const idea = document.getElementById("campusIdea").value.trim() || "（未填寫）";
+  const self7 = +(totalSave * 7).toFixed(1);
+  const grade7 = Math.round(totalSave * 250 * 7);
+  const rank = document.getElementById("cardRankBadge").textContent;
+  const c1 = document.getElementById("chk1").checked ? "☑" : "☐";
+  const c2 = document.getElementById("chk2").checked ? "☑" : "☐";
+  const c3 = document.getElementById("chk3").checked ? "☑" : "☐";
+
+  const cv = document.getElementById("exportCanvas");
+  const W = 1200;
+  cv.width = W;
+  const ctx = cv.getContext("2d");
+
+  // 1. Dynamically choose optimal font size for pledge text so it fits beautifully
+  let qFontSize = 28;
+  let qLineH = 44;
+  let qLines = [];
+  for (const sz of [28, 25, 22, 20, 18]) {
+    ctx.font = `bold ${sz}px 'Microsoft JhengHei', sans-serif`;
+    qLines = getWrappedLines(ctx, quote, W - 250);
+    qFontSize = sz;
+    qLineH = Math.round(sz * 1.52);
+    if (qLines.length <= 5 || sz === 18) break;
+  }
+  const quoteBoxH = Math.max(175, 80 + qLines.length * qLineH + 22);
+
+  // Measure campus idea lines
+  ctx.font = "24px 'Microsoft JhengHei', sans-serif";
+  const ideaLines = getWrappedLines(ctx, idea, W - 180);
+  const ideaBlockH = 48 + Math.max(1, ideaLines.length) * 36;
+
+  // Dynamic total canvas height so NOTHING EVER OVERLAPS OR CLIPS!
+  const yQuoteTop = 365;
+  const yStatsTop = yQuoteTop + quoteBoxH + 26;
+  const yIdeaTop = yStatsTop + 130 + 52;
+  const yDaysTitle = yIdeaTop + ideaBlockH + 24;
+  const yDaysBox = yDaysTitle + 26;
+  const yWitnessTop = yDaysBox + 140;
+  const yCheckTop = yWitnessTop + 190;
+  const yFooter = yCheckTop + 255;
+  const H = yFooter + 65;
+
+  cv.height = H;
+
+  // Background
+  ctx.fillStyle = "#F6FAF5";
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer card
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#143D2A";
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.roundRect(40, 40, W - 80, H - 80, 32);
+  ctx.fill();
+  ctx.stroke();
+
+  // Header gradient
+  const grad = ctx.createLinearGradient(40, 40, W - 40, 240);
+  grad.addColorStop(0, "#143D2A");
+  grad.addColorStop(1, "#3F7E44");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(44, 44, W - 88, 195, [28, 28, 0, 0]);
+  ctx.fill();
+
+  ctx.fillStyle = "#DCFCE7";
+  ctx.font = "bold 24px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("龍埔國小 115 學年度上學期 六年級校訂國際教育｜SDG 13 氣候行動", 85, 105);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 46px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("🌱 我的 7 日微氣候行動承諾卡", 85, 175);
+
+  // Rank Pill
+  ctx.fillStyle = "#F59E0B";
+  ctx.beginPath();
+  ctx.roundRect(820, 128, 300, 58, 29);
+  ctx.fill();
+  ctx.fillStyle = "#143D2A";
+  ctx.font = "bold 26px 'Microsoft JhengHei', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(rank, 970, 166);
+  ctx.textAlign = "left";
+
+  // Student info row
+  ctx.fillStyle = "#143D2A";
+  ctx.font = "bold 32px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText(`班級：${cls} 班`, 90, 305);
+  ctx.fillText(`座號：${seat} 號`, 430, 305);
+  ctx.fillText(`姓名：${name}`, 730, 305);
+
+  ctx.strokeStyle = "#D4E4D6";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(85, 332); ctx.lineTo(W - 85, 332); ctx.stroke();
+
+  // Dynamic-height Pledge Quote Box
+  ctx.fillStyle = "#F0FDF4";
+  ctx.beginPath(); ctx.roundRect(85, yQuoteTop, W - 170, quoteBoxH, 20); ctx.fill();
+  ctx.fillStyle = "#16A34A";
+  ctx.fillRect(85, yQuoteTop, 12, quoteBoxH);
+
+  ctx.fillStyle = "#166534";
+  ctx.font = "bold 24px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("我的具體 7 日微氣候承諾：", 120, yQuoteTop + 46);
+  ctx.fillStyle = "#143D2A";
+  ctx.font = `bold ${qFontSize}px 'Microsoft JhengHei', sans-serif`;
+  qLines.forEach((ln, idx) => {
+    ctx.fillText(ln, 120, yQuoteTop + 92 + idx * qLineH);
+  });
+
+  // Two Stats Cards
+  ctx.fillStyle = "#F8FAFC";
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(85, yStatsTop, 495, 130, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#143D2A";
+  ctx.font = "bold 24px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("👣 我的單日碳足跡變化", 115, yStatsTop + 48);
+  ctx.fillStyle = "#0F766E";
+  ctx.font = champ ? "bold 23px 'Microsoft JhengHei', sans-serif" : "bold 30px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText(
+    champ ? `低碳模範 ${totalBefore.toFixed(1)} kg ＋ 帶動 -${totalSave.toFixed(1)} kg/天` : `${totalBefore.toFixed(1)} kg  ➔  ${totalAfter.toFixed(1)} kg / 天`,
+    115, yStatsTop + 98
+  );
+
+  ctx.fillStyle = "#ECFDF5";
+  ctx.strokeStyle = "#86EFAC";
+  ctx.beginPath(); ctx.roundRect(615, yStatsTop, 500, 130, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#166534";
+  ctx.font = "bold 24px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("🚀 7 日個人 / 全六年級減碳威力", 645, yStatsTop + 48);
+  ctx.fillStyle = "#143D2A";
+  ctx.font = "bold 27px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText(`個人 ${self7} kg ｜ 全六年級 ${grade7.toLocaleString()} kg`, 645, yStatsTop + 98);
+
+  // Campus Idea
+  ctx.fillStyle = "#143D2A";
+  ctx.font = "bold 25px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("🏫 給龍埔校園的減碳妙點子：", 90, yIdeaTop);
+  ctx.fillStyle = "#334155";
+  ctx.font = "24px 'Microsoft JhengHei', sans-serif";
+  ideaLines.forEach((ln, idx) => {
+    ctx.fillText(ln, 90, yIdeaTop + 42 + idx * 36);
+  });
+
+  // 7-Day Checkboxes
+  ctx.fillStyle = "#143D2A";
+  ctx.font = "bold 25px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("📅 7 日實踐打卡紀錄格（完成打勾 ✓）：", 90, yDaysTitle);
+  for (let d = 0; d < 7; d++) {
+    const dx = 90 + d * 148;
+    ctx.fillStyle = "#F7FAF6";
+    ctx.strokeStyle = "#3F7E44";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(dx, yDaysBox, 130, 115, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#143D2A";
+    ctx.font = "bold 24px 'Microsoft JhengHei', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`Day ${d + 1}`, dx + 65, yDaysBox + 43);
+    ctx.font = "34px 'Microsoft JhengHei', sans-serif";
+    ctx.fillText("☐", dx + 65, yDaysBox + 91);
+  }
+  ctx.textAlign = "left";
+
+  // Witness & Reflection box
+  ctx.fillStyle = "#F8FAFC";
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(85, yWitnessTop, W - 170, 165, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#334155";
+  ctx.font = "bold 24px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("🤝 同儕／家長見證簽名：___________________   鼓勵：_____________________", 115, yWitnessTop + 55);
+  ctx.fillText("💡 7 日實踐遇到的困難與解決小撇步（第 21 週結業檢視）：", 115, yWitnessTop + 115);
+
+  // 3 Self-check boxes aligned with Attachment 3
+  ctx.fillStyle = "#FFFBEB";
+  ctx.strokeStyle = "#FDE68A";
+  ctx.beginPath(); ctx.roundRect(85, yCheckTop, W - 170, 215, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#92400E";
+  ctx.font = "bold 25px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("✅ 單元四學習目標自我檢核（同步紙本【附件三】）：", 115, yCheckTop + 47);
+  ctx.fillStyle = "#78350F";
+  ctx.font = "24px 'Microsoft JhengHei', sans-serif";
+  ctx.fillText(`${c1} 我能清楚說出「天氣」與「氣候變遷」的不同。`, 115, yCheckTop + 93);
+  ctx.fillText(`${c2} 我能理解全球暖化對不同國家的影響，並關心氣候正義與當地調適智慧。`, 115, yCheckTop + 137);
+  ctx.fillText(`${c3} 我已經找到自己日常生活中最容易減碳的行動，並願意開始執行！`, 115, yCheckTop + 181);
+
+  // Footer
+  ctx.fillStyle = "#64748B";
+  ctx.font = "bold 20px 'Microsoft JhengHei', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("「改變氣候不需要少數人做到完美，只需要每個人每天多做一點點！」", W / 2, yFooter);
+  ctx.textAlign = "left";
+
+  const link = document.createElement("a");
+  link.download = `${cls}_${seat}號_${name}_7日微氣候承諾卡.png`;
+  link.href = cv.toDataURL("image/png");
+  link.click();
+}
+
+// Initialize on load
+renderModule1();
+renderModule2Switches();
+applySelectedActionsToPledge();
+updateAll();
+</script>
+</body>
+</html>
